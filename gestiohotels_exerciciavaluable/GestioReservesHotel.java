@@ -56,16 +56,19 @@ public class GestioReservesHotel {
     // GENERAMOS CODIGO UNICO
     public static Random random = new Random();
 
+    /**
+     * Método principal. Muestra el menú en un bucle
+     * hasta que el usuario decide salir (opción 6).
+     */
     public static void main(String[] args) {
-        // TODO: bucle amb el menú de 6 opcions fins que l'usuari triï 6 (Sortir)
-        System.out.println("TODO: implementa el menú i la resta de funcionalitats");
         inicialitzarPreus();
 
-        //int opcio = 0;
-        // do {
-        mostrarMenu();
-
-        // } while (opcio != 6);
+        int opcio = 0;
+        do {
+            mostrarMenu();
+            opcio = llegirEnter("Selecciona una opció: ");
+            gestionarOpcio(opcio);
+        } while (opcio != 6);
 
         System.out.println("Eixint del sistema... Gràcies per utilitzar el gestor de reserves!");
     }
@@ -107,6 +110,56 @@ public class GestioReservesHotel {
         System.out.println("4. Consultar dades d'una reserva");
         System.out.println("5. Consultar reserves per tipus");
         System.out.println("6. Sortir");
+    }
+        /**
+     * Procesa la opción elegida por el usuario y llama al método correspondiente.
+     */
+    public static void gestionarOpcio(int opcio) {
+        switch (opcio) {
+            case 6:
+                // Sortir: no hace falta hacer nada, porque el bucle del main
+                // termina solo cuando la opción es 6. Si no existiera este case,
+                // el 6 caería en el default y saldría "Opció incorrecta."
+                break;
+            default:
+                // Cualquier número que no sea una opción válida del menú
+                System.out.println("Opció incorrecta.");
+                break;
+        }
+    }
+
+    /**
+     * Lee un número entero por teclado mostrando un mensaje. Si el usuario
+     * escribe algo que no es un número, avisa y vuelve a preguntar.
+     */
+    static int llegirEnter(String missatge) {
+        int valor = 0;
+        boolean correcte = false;
+
+        while (!correcte) {
+            System.out.print(missatge);
+
+            // Si ya no hay más datos que leer terminamos el programa
+            if (!sc.hasNextLine()) {
+                System.exit(0);
+            }
+
+            if (sc.hasNextInt()) {
+               
+                valor = sc.nextInt();
+                correcte = true;
+            } else {
+                System.out.println("Has d'escriure un número.");
+            }
+
+            // Limpio lo que queda de la línea 
+            // para que la siguiente lectura empiece limpia
+            if (sc.hasNextLine()) {
+                sc.nextLine();
+            }
+        }
+
+        return valor;
     }
 
 }
