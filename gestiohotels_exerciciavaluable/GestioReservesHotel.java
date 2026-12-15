@@ -117,8 +117,20 @@ public class GestioReservesHotel {
      */
     public static void gestionarOpcio(int opcio) {
         switch (opcio) {
+            case 1:
+                reservarHabitacio();
+                break;
+            case 2:
+                alliberarHabitacio();
+                break;
             case 3:
                 consultarDisponibilitat();
+                break;
+            case 4:
+                obtindreReserva();
+                break;
+            case 5:
+                obtindreReservaPerTipus();
                 break;
             case 6:
                 // Sortir: no hace falta hacer nada, porque el bucle del main
@@ -177,9 +189,8 @@ public class GestioReservesHotel {
         mostrarDisponibilitatTipus(TIPUS_DELUXE);
     }
 
-    /**
-     * Pasa un precio a texto con 2 decimales
-     */
+    // Pasa un precio a texto con 2 decimales
+
     static String formatarPreu(float preu) {
         String text = String.format("%.2f", preu);
         text = text.replace('.', ',');
@@ -192,6 +203,334 @@ public class GestioReservesHotel {
         int ocupades = capacitat - lliures;
         // Muestra las habitaciones libres y ocupadas de un tipo de habitación.
         System.out.println(tipus + ": " + lliures + " lliures, " + ocupades + " ocupades");
+    }
+
+    // Pregunta al usuario un tipo de habitación
+
+    public static String seleccionarTipusHabitacio() {
+        int opcio = llegirEnter("Tria el tipus d'habitació (0 = Sortir): ");
+
+        // Compruebo el número introducido
+        switch (opcio) {
+            case 1:
+                return TIPUS_ESTANDARD;
+            case 2:
+                return TIPUS_SUITE;
+            case 3:
+                return TIPUS_DELUXE;
+            case 0:
+                return null;
+            default:
+                System.out.println("Opció incorrecta.");
+                return null;
+        }
+    }
+
+    // Muestro la disponibilidad y el precio de cada tipo de habitación,
+
+    public static String seleccionarTipusHabitacioDisponible() {
+        System.out.println("\nTipus d'habitació disponibles:");
+
+        int disponiblesEstandard = disponibilitatHabitacions.get(TIPUS_ESTANDARD);
+        float preuEstandard = preusHabitacions.get(TIPUS_ESTANDARD);
+
+        System.out.println("1. Estàndard - " + disponiblesEstandard + " disponibles - " + (int) preuEstandard + "€");
+
+        int disponiblesSuite = disponibilitatHabitacions.get(TIPUS_SUITE);
+        float preuSuite = preusHabitacions.get(TIPUS_SUITE);
+        System.out.println("2. Suite - " + disponiblesSuite + " disponibles - " + (int) preuSuite + "€");
+
+        int disponiblesDeluxe = disponibilitatHabitacions.get(TIPUS_DELUXE);
+        float preuDeluxe = preusHabitacions.get(TIPUS_DELUXE);
+        System.out.println("3. Deluxe - " + disponiblesDeluxe + " disponibles - " + (int) preuDeluxe + "€");
+
+        String tipusSeleccionat = seleccionarTipusHabitacio();
+
+        // Si ha elegido algo válido, compruebo la disponibilidad
+        if (tipusSeleccionat != null) {
+            int disponibles = disponibilitatHabitacions.get(tipusSeleccionat);
+
+            if (disponibles > 0) {
+                return tipusSeleccionat;
+            } else {
+                System.out.println("No queden habitacions disponibles");
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    // Permito elegir servicios adicionales (entre 0 y 4, sin repetir)
+
+    public static ArrayList<String> seleccionarServeis() {
+        // Aquí guardo los servicios elegidos
+        ArrayList<String> serveisSeleccionats = new ArrayList<String>();
+
+        System.out.println("\nServeis addicionals (0-4):");
+        System.out.println("0. Sortir");
+        System.out.println("1. Esmorzar (10€)");
+        System.out.println("2. Gimnàs (15€)");
+        System.out.println("3. Spa (20€)");
+        System.out.println("4. Piscina (25€)");
+
+        // Repito hasta que el usuario escriba 0 o ya tenga los 4 servicios
+        int opcio = -1;
+        while (opcio != 0 && serveisSeleccionats.size() < 4) {
+
+            opcio = llegirEnter("Selecciona servei: ");
+
+            // Compruebo qué servicio ha elegido
+            String serveiElegit = null;
+
+            if (opcio == 1) {
+                serveiElegit = SERVEI_ESMORZAR;
+            } else if (opcio == 2) {
+                serveiElegit = SERVEI_GIMNAS;
+            } else if (opcio == 3) {
+                serveiElegit = SERVEI_SPA;
+            } else if (opcio == 4) {
+                serveiElegit = SERVEI_PISCINA;
+            } else if (opcio != 0) {
+                System.out.println("Opció incorrecta.");
+            }
+
+            // Si ha elegido un servicio válido
+            if (serveiElegit != null) {
+
+                // Compruebo si ya está en la lista para no repetirlo
+                boolean esta = false;
+                for (int i = 0; i < serveisSeleccionats.size(); i++) {
+                    if (serveisSeleccionats.get(i).equals(serveiElegit)) {
+                        esta = true;
+                    }
+                }
+
+                // Si no está repetido, lo añado
+                if (!esta) {
+                    serveisSeleccionats.add(serveiElegit);
+                    System.out.println("Servei afegit: " + serveiElegit);
+                } else {
+                    System.out.println("Aquest servei ja està seleccionat.");
+                }
+            }
+        }
+
+        return serveisSeleccionats;
+    }
+
+    // Calcula y devuelve el coste total de la reserva, incluyendo la
+    // habitación, los servicios seleccionados y el IVA.
+
+    public static float calcularPreuTotal(String tipusHabitacio, ArrayList<String> serveisSeleccionats) {
+        // Obtengo el precio base de la habitación según el tipo elegido
+        float preuHabitacio = preusHabitacions.get(tipusHabitacio);
+
+        float subtotal = preuHabitacio;
+
+        // Recorro la lista de servicios seleccionados y sumo su precio
+        for (int i = 0; i < serveisSeleccionats.size(); i++) {
+            String servei = serveisSeleccionats.get(i);
+            float preuServei = preusServeis.get(servei);
+            subtotal = subtotal + preuServei;
+        }
+
+        float iva = subtotal * IVA;
+        float total = subtotal + iva;
+
+        return total;
+    }
+
+    public static int generarCodiReserva() {
+        // Variable para guardar el código generado
+        int codigo = 0;
+        boolean existe = true;
+
+        while (existe) {
+
+            codigo = random.nextInt(900) + 100;
+
+            // Compruebo si este código ya existe en el HashMap de reservas
+            if (reserves.containsKey(codigo)) {
+                existe = true;
+            } else {
+                existe = false;
+            }
+        }
+
+        return codigo;
+    }
+
+    /**
+     * Gestiono todo el proceso de reserva:
+     * 
+     */
+    public static void reservarHabitacio() {
+        System.out.println("\n===== RESERVAR HABITACIÓ =====");
+
+        // Elijo el tipo. Si es null, el usuario ha salido, se ha equivocado o no quedan
+        // habitaciones
+        String tipus = seleccionarTipusHabitacioDisponible();
+        if (tipus == null) {
+            return;
+        }
+
+        // Servicios, precio y código
+        ArrayList<String> serveis = seleccionarServeis();
+        float preuTotal = calcularPreuTotal(tipus, serveis);
+        int codi = generarCodiReserva();
+
+        // Preparo la lista con los datos: tipo, precio y después los servicios
+        ArrayList<String> dades = new ArrayList<String>();
+        dades.add(tipus);
+        dades.add(formatarPreu(preuTotal));
+        for (int i = 0; i < serveis.size(); i++) {
+            dades.add(serveis.get(i));
+        }
+
+        reserves.put(codi, dades);
+
+        // Resto 1 a la disponibilidad del tipo
+        int disponibles = disponibilitatHabitacions.get(tipus);
+        disponibilitatHabitacions.put(tipus, disponibles - 1);
+
+        System.out.println("Reserva creada");
+        System.out.println("Codi de reserva: " + codi);
+        System.out.println("Preu total: " + formatarPreu(preuTotal) + " €");
+    }
+
+    // Consulto y muestra en detalle la información de una reserva.
+
+    public static void mostrarDadesReserva(int codi) {
+        ArrayList<String> dades = reserves.get(codi);
+
+        System.out.println("Codi de reserva: " + codi);
+        System.out.println("Tipus d'habitació: " + dades.get(0));
+        System.out.println("Preu total: " + dades.get(1) + " €");
+
+        // Los servicios empiezan en la posición 2 de la lista
+        String serveis = "";
+        for (int i = 2; i < dades.size(); i++) {
+            serveis = serveis + dades.get(i);
+            if (i < dades.size() - 1) {
+                serveis = serveis + ", ";
+            }
+        }
+
+        if (serveis.equals("")) {
+            serveis = "cap";
+        }
+        System.out.println("Serveis: " + serveis);
+        System.out.println("-----------------------------");
+    }
+
+    // consulto los detalles de una reserva introduciendo el código.
+
+    public static void obtindreReserva() {
+        System.out.println("\n===== CONSULTAR RESERVA =====");
+
+        int codi = llegirEnter("Codi de reserva (0 = Sortir): ");
+
+        // El 0 sirve para salir
+        if (codi == 0) {
+            return;
+        }
+
+        if (reserves.containsKey(codi)) {
+            mostrarDadesReserva(codi);
+        } else {
+            System.out.println("Codi de reserva no trobat.");
+        }
+    }
+
+    public static void alliberarHabitacio() {
+        System.out.println("\n===== ALLIBERAR HABITACIÓ =====");
+
+        int codi = llegirEnter("Codi de reserva (0 = Sortir): ");
+
+        // El 0 sirve para salir
+        if (codi == 0) {
+            return;
+        }
+
+        if (reserves.containsKey(codi)) {
+            // El tipo de habitación está en la posición 0 de la lista
+            ArrayList<String> dades = reserves.get(codi);
+            String tipus = dades.get(0);
+
+            // Devuelvo la habitación: sumo 1 a la disponibilidad
+            int disponibles = disponibilitatHabitacions.get(tipus);
+            disponibilitatHabitacions.put(tipus, disponibles + 1);
+
+            // Elimino la reserva
+            reserves.remove(codi);
+
+            System.out.println("Reserva " + codi + " alliberada.");
+        } else {
+            System.out.println("Codi de reserva no trobat.");
+        }
+    }
+
+    // Función recursiva. Muestra los datos de todas las reservas
+
+    public static void llistarReservesPerTipus(int[] codis, String tipus) {
+        // Caso base: si no quedan códigos, terminamos
+        if (codis.length == 0) {
+            return;
+        }
+
+        // Miro el primer código del array
+        int primer = codis[0];
+        ArrayList<String> dades = reserves.get(primer);
+        if (dades.get(0).equals(tipus)) {
+            mostrarDadesReserva(primer);
+        }
+
+        // Creo un array nuevo sin el primer elemento y me llamo a mí misma
+        int[] resta = new int[codis.length - 1];
+        for (int i = 1; i < codis.length; i++) {
+            resta[i - 1] = codis[i];
+        }
+        llistarReservesPerTipus(resta, tipus);
+    }
+
+    // Muestro todas las reservas existentes de un tipo de habitación
+
+    public static void obtindreReservaPerTipus() {
+        System.out.println("\n===== CONSULTAR RESERVES PER TIPUS =====");
+        System.out.println("1. Estàndard");
+        System.out.println("2. Suite");
+        System.out.println("3. Deluxe");
+
+        // Si el usuario elige 0 o una opción incorrecta, devuelve null
+        String tipus = seleccionarTipusHabitacio();
+        if (tipus == null) {
+            return;
+        }
+
+        // Paso todos los códigos del HashMap a un array para poder usar la recursividad
+        int[] codis = new int[reserves.size()];
+        int posicio = 0;
+        for (int codi : reserves.keySet()) {
+            codis[posicio] = codi;
+            posicio++;
+        }
+
+        // Cuento cuántas reservas hay de este tipo
+        int quantes = 0;
+        for (int i = 0; i < codis.length; i++) {
+            ArrayList<String> dades = reserves.get(codis[i]);
+            if (dades.get(0).equals(tipus)) {
+                quantes++;
+            }
+        }
+
+        if (quantes == 0) {
+            System.out.println("No hi ha reserves del tipus " + tipus + ".");
+        } else {
+            System.out.println("Reserves del tipus " + tipus + ":");
+            llistarReservesPerTipus(codis, tipus);
+        }
     }
 
 }
