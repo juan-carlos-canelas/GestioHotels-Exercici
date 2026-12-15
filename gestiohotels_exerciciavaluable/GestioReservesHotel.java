@@ -111,11 +111,15 @@ public class GestioReservesHotel {
         System.out.println("5. Consultar reserves per tipus");
         System.out.println("6. Sortir");
     }
-        /**
+
+    /**
      * Procesa la opción elegida por el usuario y llama al método correspondiente.
      */
     public static void gestionarOpcio(int opcio) {
         switch (opcio) {
+            case 3:
+                consultarDisponibilitat();
+                break;
             case 6:
                 // Sortir: no hace falta hacer nada, porque el bucle del main
                 // termina solo cuando la opción es 6. Si no existiera este case,
@@ -145,14 +149,14 @@ public class GestioReservesHotel {
             }
 
             if (sc.hasNextInt()) {
-               
+
                 valor = sc.nextInt();
                 correcte = true;
             } else {
                 System.out.println("Has d'escriure un número.");
             }
 
-            // Limpio lo que queda de la línea 
+            // Limpio lo que queda de la línea
             // para que la siguiente lectura empiece limpia
             if (sc.hasNextLine()) {
                 sc.nextLine();
@@ -160,6 +164,36 @@ public class GestioReservesHotel {
         }
 
         return valor;
+    }
+
+        /**
+     * Muestra la disponibilidad actual de las habitaciones.
+     */
+    public static void consultarDisponibilitat() {
+        System.out.println("\n===== DISPONIBILITAT D'HABITACIONS =====");
+
+        
+        mostrarDisponibilitatTipus(TIPUS_ESTANDARD);
+        mostrarDisponibilitatTipus(TIPUS_SUITE);
+        mostrarDisponibilitatTipus(TIPUS_DELUXE);
+    }
+
+    /**
+     * Pasa un precio a texto con 2 decimales 
+     */
+    static String formatarPreu(float preu) {
+        String text = String.format("%.2f", preu);
+        text = text.replace('.', ',');
+        return text;
+    }
+
+   
+    static void mostrarDisponibilitatTipus(String tipus) {
+        int lliures = disponibilitatHabitacions.get(tipus);
+        int capacitat = capacitatInicial.get(tipus);
+        int ocupades = capacitat - lliures;
+//Muestra las habitaciones libres y ocupadas de un tipo de habitación.
+        System.out.println(tipus + ": " + lliures + " lliures, " + ocupades + " ocupades");
     }
 
 }
