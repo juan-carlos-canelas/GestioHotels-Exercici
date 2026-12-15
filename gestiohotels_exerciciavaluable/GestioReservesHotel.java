@@ -166,20 +166,19 @@ public class GestioReservesHotel {
         return valor;
     }
 
-        /**
+    /**
      * Muestra la disponibilidad actual de las habitaciones.
      */
     public static void consultarDisponibilitat() {
         System.out.println("\n===== DISPONIBILITAT D'HABITACIONS =====");
 
-        
         mostrarDisponibilitatTipus(TIPUS_ESTANDARD);
         mostrarDisponibilitatTipus(TIPUS_SUITE);
         mostrarDisponibilitatTipus(TIPUS_DELUXE);
     }
 
     /**
-     * Pasa un precio a texto con 2 decimales 
+     * Pasa un precio a texto con 2 decimales
      */
     static String formatarPreu(float preu) {
         String text = String.format("%.2f", preu);
@@ -187,12 +186,11 @@ public class GestioReservesHotel {
         return text;
     }
 
-   
     static void mostrarDisponibilitatTipus(String tipus) {
         int lliures = disponibilitatHabitacions.get(tipus);
         int capacitat = capacitatInicial.get(tipus);
         int ocupades = capacitat - lliures;
-//Muestra las habitaciones libres y ocupadas de un tipo de habitación.
+        // Muestra las habitaciones libres y ocupadas de un tipo de habitación.
         System.out.println(tipus + ": " + lliures + " lliures, " + ocupades + " ocupades");
     }
 
